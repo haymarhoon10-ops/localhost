@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Localhost Control Panel</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Localhost HTTP/1.1 Server</h1>
+            <p class="subtitle">Written in Rust without async runtime crates • epoll non-blocking multiplexer</p>
+        </header>
+
+        <div class="grid">
+            <!-- File Upload -->
+            <div class="card">
+                <h2>📁 File Upload (POST)</h2>
+                <form action="/upload" method="POST" enctype="multipart/form-data">
+                    <input type="file" name="upload_file" required>
+                    <input type="submit" value="Upload File">
+                </form>
+                <p style="margin-top: 1rem;"><a href="/upload/">Browse Uploaded Files (Autoindex) &rarr;</a></p>
+            </div>
+
+            <!-- Route & Methods -->
+            <div class="card">
+                <h2>🧭 Routing & Redirection</h2>
+                <ul>
+                    <li><a href="/redirect">Test 301 Redirection &rarr;</a></li>
+                    <li><a href="/upload/">Directory Listing (Autoindex On) &rarr;</a></li>
+                    <li><a href="/nonexistent-path-for-test">Test Custom 404 Error Page &rarr;</a></li>
+                </ul>
+            </div>
+
+            <!-- CGI Scripts -->
+            <div class="card">
+                <h2>⚙️ Python CGI</h2>
+                <p>Test dynamic content execution via CGI:</p>
+                <p><a href="/cgi-bin/hello.py?name=LocalhostAuditor&role=Engineer">Run hello.py (GET with query) &rarr;</a></p>
+                <form action="/cgi-bin/hello.py" method="POST">
+                    <input type="text" name="message" value="Testing CGI POST body input" required>
+                    <input type="submit" value="Send POST to CGI">
+                </form>
+            </div>
+
+            <!-- Method Testing -->
+            <div class="card">
+                <h2>🛡️ Method Permissions</h2>
+                <p>Test allowed and disallowed HTTP methods:</p>
+                <button onclick="testDeleteAllowed()">DELETE /upload/test.txt</button>
+                <button class="danger" onclick="testDeleteForbidden()">DELETE /readonly/file (405)</button>
+                <pre id="method-result">Result will appear here...</pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📊 Session & Cookie Information</h2>
+            <div id="session-info">Loading session details...</div>
+        </div>
+    </div>
+
+    <script>
+        // Display current cookies
+        const cookies = document.cookie || 'No cookies received yet';
+        document.getElementById('session-info').innerHTML = `
+            <p><strong>Current Cookies:</strong> <code>${cookies}</code></p>
+            <p>Reload the page to see session persistence across requests.</p>
+        `;
+
+        async function testDeleteAllowed() {
+            try {
+                const res = await fetch('/upload/test.txt', { method: 'DELETE' });
+                document.getElementById('method-result').innerText = `Status: ${res.status} ${res.statusText}`;
+            } catch (e) {
+                document.getElementById('method-result').innerText = `Error: ${e.message}`;
+            }
+        }
+
+        async function testDeleteForbidden() {
+            try {
+                const res = await fetch('/readonly', { method: 'DELETE' });
+                document.getElementById('method-result').innerText = `Status: ${res.status} ${res.statusText} (Expected 405 Method Not Allowed)`;
+            } catch (e) {
+                document.getElementById('method-result').innerText = `Error: ${e.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
